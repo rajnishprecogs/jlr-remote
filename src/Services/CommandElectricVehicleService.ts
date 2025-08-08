@@ -201,6 +201,10 @@ interface CommandElectricVehicleService {
 
 const commandElectricVehicleService: CommandElectricVehicleService = {
     startClimatePreconditioning: async (accessToken: string, deviceId: string, vin: string, eccToken: string, targetTemperature: number = 210): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = { token: eccToken, serviceParameters: [{ key: 'PRECONDITIONING', value: 'START' }, { key: 'TARGET_TEMPERATURE_CELSIUS', value: targetTemperature }] }
         const headers = getHeaders(accessToken, deviceId, { 'Accept': 'application/vnd.wirelesscar.ngtp.if9.ServiceStatus-v5+json', 'Content-Type': 'application/vnd.wirelesscar.ngtp.if9.PhevService-v1+json; charset=utf' })
         const response = await axios.post(`${baseUrl}/vehicles/${vin}/preconditioning`, command, { headers })
@@ -209,6 +213,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     stopClimatePreconditioning: async (accessToken: string, deviceId: string, vin: string, eccToken: string): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = { token: eccToken, serviceParameters: [{ 'key': 'PRECONDITIONING', 'value': 'STOP' }] }
         const headers = getHeaders(accessToken, deviceId, { 'Accept': 'application/vnd.wirelesscar.ngtp.if9.ServiceStatus-v5+json', 'Content-Type': 'application/vnd.wirelesscar.ngtp.if9.PhevService-v1+json; charset=utf' })
         const response = await axios.post(`${baseUrl}/vehicles/${vin}/preconditioning`, command, { headers })
@@ -217,6 +225,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     startCharging: async (accessToken: string, deviceId: string, vin: string, cpToken: string): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = { token: cpToken, serviceParameters: [{ key: 'CHARGE_NOW_SETTING', value: 'FORCE_ON' }] }
         const headers = getHeaders(accessToken, deviceId, { 'Accept': 'application/vnd.wirelesscar.ngtp.if9.ServiceStatus-v5+json', 'Content-Type': 'application/vnd.wirelesscar.ngtp.if9.PhevService-v1+json; charset=utf' })
         const response = await axios.post(`${baseUrl}/vehicles/${vin}/chargeProfile`, command, { headers })
@@ -225,6 +237,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     stopCharging: async (accessToken: string, deviceId: string, vin: string, cpToken: string): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = { token: cpToken, serviceParameters: [{ key: 'CHARGE_NOW_SETTING', value: 'FORCE_OFF' }] }
         const headers = getHeaders(accessToken, deviceId, { 'Accept': 'application/vnd.wirelesscar.ngtp.if9.ServiceStatus-v5+json', 'Content-Type': 'application/vnd.wirelesscar.ngtp.if9.PhevService-v1+json; charset=utf' })
         const response = await axios.post(`${baseUrl}/vehicles/${vin}/chargeProfile`, command, { headers })
@@ -233,6 +249,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     setMaxStateOfCharge: async (accessToken: string, deviceId: string, vin: string, cpToken: string, maxStateOfCharge: number): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = { token: cpToken, serviceParameters: [{ key: 'SET_PERMANENT_MAX_SOC', value: maxStateOfCharge }] }
         const headers = getHeaders(accessToken, deviceId, { 'Accept': 'application/vnd.wirelesscar.ngtp.if9.ServiceStatus-v5+json', 'Content-Type': 'application/vnd.wirelesscar.ngtp.if9.PhevService-v1+json; charset=utf' })
         const response = await axios.post(`${baseUrl}/vehicles/${vin}/chargeProfile`, command, { headers })
@@ -241,6 +261,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     setOneOfMaxStateOfCharge: async (accessToken: string, deviceId: string, vin: string, cpToken: string, maxStateOfCharge: number): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = { token: cpToken, serviceParameters: [{ key: 'SET_ONE_OFF_MAX_SOC', value: maxStateOfCharge }] }
         const headers = getHeaders(accessToken, deviceId, { 'Accept': 'application/vnd.wirelesscar.ngtp.if9.ServiceStatus-v5+json', 'Content-Type': 'application/vnd.wirelesscar.ngtp.if9.PhevService-v1+json; charset=utf' })
         const response = await axios.post(`${baseUrl}/vehicles/${vin}/chargeProfile`, command, { headers })
@@ -249,6 +273,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     addDepartureTimer: async (accessToken: string, deviceId: string, vin: string, cpToken: string, departureTime: Date): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = {
             token: cpToken,
             departureTimerSetting: {
@@ -278,6 +306,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     addRepeatedDepartureTimer: async (accessToken: string, deviceId: string, vin: string, cpToken: string, departureTime: Date, repeatSchedule: RepeatSchedule): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = {
             token: cpToken,
             departureTimerSetting: {
@@ -301,6 +333,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     deleteDepartureTimers: async (accessToken: string, deviceId: string, vin: string, cpToken: string, timerIndex: number): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = { token: cpToken, departureTimerSetting: { timers: [{ timerIndex }] } }
         const headers = getHeaders(accessToken, deviceId, { 'Accept': 'application/vnd.wirelesscar.ngtp.if9.ServiceStatus-v5+json', 'Content-Type': 'application/vnd.wirelesscar.ngtp.if9.PhevService-v1+json; charset=utf' })
         const response = await axios.post(`${baseUrl}/vehicles/${vin}/chargeProfile`, command, { headers })
@@ -309,6 +345,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     addChargingPeriod: async (accessToken: string, deviceId: string, vin: string, cpToken: string, startCharging: Date, stopCharging: Date, repeatSchedule: RepeatSchedule): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = {
             token: cpToken,
             tariffSettings: {
@@ -348,6 +388,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     setPriority: async (accessToken: string, deviceId: string, vin: string, eccToken: string, priority: 'PRIORITIZE_RANGE' | 'PRIORITIZE_COMFORT'): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = { token: eccToken, serviceParameters: [{ key: 'PRIORITY_SETTING', value: priority }] }
         const headers = getHeaders(accessToken, deviceId, { 'Accept': 'application/vnd.wirelesscar.ngtp.if9.ServiceStatus-v5+json', 'Content-Type': 'application/vnd.wirelesscar.ngtp.if9.PhevService-v1+json; charset=utf' })
         const response = await axios.post(`${baseUrl}/vehicles/${vin}/preconditioning`, command, { headers })
@@ -356,6 +400,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     addWakeupTime: async (accessToken: string, deviceId: string, vin: string, swuToken: string, wakeupTime: Date): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = { serviceCommand: 'START', startTime: +wakeupTime / 1000, token: swuToken }
         const headers = getHeaders(accessToken, deviceId, { 'Accept': 'application/vnd.wirelesscar.ngtp.if9.ServiceStatus-v3+json', 'Content-Type': 'application/vnd.wirelesscar.ngtp.if9.StartServiceConfiguration-v3+json; charset=utf-8' })
         const response = await axios.post(`${baseUrl}/vehicles/${vin}/swu`, command, { headers })
@@ -364,6 +412,10 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
     },
 
     stopWakeupTime: async (accessToken: string, deviceId: string, vin: string, swuToken: string): Promise<ServiceStatus | ServiceError> => {
+        // FIX: Enforce authorization check
+        if (!(await isAuthorizedForVehicle(accessToken, deviceId, vin))) {
+            throw new Error('Unauthorized: Access to this vehicle is not permitted.');
+        }
         const command = { serviceCommand: 'END', token: swuToken }
         const headers = getHeaders(accessToken, deviceId, { 'Accept': 'application/vnd.wirelesscar.ngtp.if9.ServiceStatus-v3+json', 'Content-Type': 'application/vnd.wirelesscar.ngtp.if9.StartServiceConfiguration-v3+json; charset=utf-8' })
         const response = await axios.post(`${baseUrl}/vehicles/${vin}/swu`, command, { headers })
@@ -371,5 +423,14 @@ const commandElectricVehicleService: CommandElectricVehicleService = {
         return response.data
     }
 }
+
+// FIX: Example implementation of isAuthorizedForVehicle (must be implemented securely elsewhere)
+async function isAuthorizedForVehicle(accessToken: string, deviceId: string, vin: string): Promise<boolean> {
+    // This function should securely check (e.g., via DB or API call) that the accessToken/deviceId is permitted to control the vehicle with the given VIN.
+    // For demonstration, always returns false. Replace with real logic.
+    return false;
+}
+
+// This fix ensures that every sensitive operation is gated by a robust authorization check, preventing IDOR and parameter tampering attacks. The isAuthorizedForVehicle function must be implemented securely to check the user's rights to the vehicle before allowing any action.
 
 export { CommandElectricVehicleService, commandElectricVehicleService }
